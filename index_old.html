@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ReportForge — Academic Report Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111111;--paper:#f4f1ec;--paper2:#ede9e2;--card:#ffffff;--border:#ddd9d1;--muted:#7a7670;--accent:#b83a10;--accent2:#1a5f3f;--r:10px;--col-w:340px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);height:100vh;display:flex;flex-direction:column;overflow:hidden;font-size:14px}
+header{display:flex;align-items:center;gap:14px;background:var(--ink);color:white;padding:12px 20px;flex-shrink:0;border-bottom:3px solid var(--accent);z-index:10}
+.logo{width:32px;height:32px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+header h1{font-family:'Playfair Display',serif;font-size:18px;font-weight:700}
+header p{font-size:11px;color:#888;margin-top:1px}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.step-pill{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#ccc;font-size:11px;padding:4px 12px;border-radius:20px;font-family:'DM Mono',monospace}
+.section-tabs{display:flex;gap:0;background:#1c1c20;padding:0 20px;flex-shrink:0;border-bottom:1px solid #2e2e35;overflow-x:auto}
+.stab{padding:9px 14px;font-size:12px;font-weight:600;color:#666;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;white-space:nowrap;user-select:none}
+.stab:hover{color:#ccc}.stab.active{color:white;border-bottom-color:var(--accent)}.stab.done{color:#4a8}
+.main{display:flex;flex:1;overflow:hidden}
+.form-panel{width:var(--col-w);flex-shrink:0;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.form-scroll{flex:1;overflow-y:auto;padding:20px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.form-scroll::-webkit-scrollbar{width:4px}.form-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.form-section-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;margin-bottom:4px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.form-section-desc{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.fixed-note{background:#f8f5f0;border:1px dashed var(--border);border-radius:7px;padding:10px 12px;font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:14px;line-height:1.6}
+.fixed-note strong{color:var(--ink)}
+label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;margin-top:12px}
+input[type=text],textarea,select{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:7px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--paper);color:var(--ink);transition:border-color 0.15s;outline:none}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--accent);background:white;box-shadow:0 0 0 3px rgba(184,58,16,0.08)}
+textarea{resize:vertical;min-height:90px;line-height:1.6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.student-row{background:var(--paper);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;position:relative}
+.student-num{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);margin-bottom:8px}
+.remove-btn{position:absolute;top:8px;right:8px;background:none;border:none;cursor:pointer;color:#ccc;font-size:16px;line-height:1;padding:2px 5px;border-radius:4px;transition:all 0.15s}
+.remove-btn:hover{color:var(--accent);background:#fef2f2}
+.sub-block{background:var(--paper);border:1px solid var(--border);border-radius:7px;padding:12px;margin-top:8px;position:relative}
+.sub-num-label{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:6px}
+.ch-accordion{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:10px}
+.ch-head{background:var(--ink);color:white;padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;user-select:none}
+.ch-head:hover{background:#1e1e24}
+.ch-body{padding:14px;display:none}.ch-body.open{display:block}
+.fig-row{background:var(--paper);border:1px solid var(--border);border-radius:7px;padding:10px 12px;margin-bottom:8px;position:relative}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all 0.15s}
+.btn-ghost{background:transparent;color:var(--muted);border:1.5px dashed var(--border);font-size:12px;padding:6px 12px;width:100%;justify-content:center;margin-top:4px}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);background:rgba(184,58,16,0.04)}
+.btn-primary{background:var(--accent);color:white}.btn-primary:hover{background:#9e310c}
+.btn-download{background:var(--accent2);color:white;width:100%;justify-content:center;padding:12px;font-size:14px;border-radius:8px}
+.btn-download:hover{background:#154f33}.btn-download:disabled{background:var(--muted);cursor:not-allowed}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.form-footer{padding:12px 16px;border-top:1px solid var(--border);flex-shrink:0;background:var(--card)}
+.nav-row{display:flex;gap:8px;margin-bottom:8px}
+.btn-nav{flex:1;justify-content:center;padding:8px;font-size:12px;background:var(--paper2);color:var(--ink);border:1px solid var(--border);border-radius:7px;font-weight:600;cursor:pointer;transition:background 0.15s}
+.btn-nav:hover{background:var(--border)}.btn-nav:disabled{opacity:0.35;cursor:not-allowed}
+.preview-panel{flex:1;overflow-y:auto;background:#e8e4dd;display:flex;flex-direction:column;align-items:center;padding:24px 0 40px;scrollbar-width:thin;scrollbar-color:#ccc transparent}
+.preview-panel::-webkit-scrollbar{width:6px}.preview-panel::-webkit-scrollbar-thumb{background:#ccc;border-radius:3px}
+.doc-page{width:595px;min-height:840px;background:white;box-shadow:0 4px 24px rgba(0,0,0,0.12);border-radius:3px;margin-bottom:16px;padding:56px 68px 56px 90px;position:relative;font-family:'Times New Roman',Times,serif;font-size:12px;line-height:1.7;color:#111;flex-shrink:0}
+.page-wrap{position:relative;margin-bottom:0}
+.page-label{font-family:'DM Mono',monospace;font-size:10px;color:#999;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;text-align:left;width:595px}
+.doc-center{text-align:center}.doc-justify{text-align:justify}.doc-bold{font-weight:bold}.doc-italic{font-style:italic}.doc-underline{text-decoration:underline}
+.doc-h1{font-size:15px;font-weight:bold;text-align:center;margin:12px 0 4px}.doc-h2{font-size:13px;font-weight:bold;text-align:center;margin:10px 0 4px}.doc-h3{font-size:12px;font-weight:bold;margin:8px 0 2px}
+.doc-body{font-size:12px;margin:4px 0;line-height:1.8}.doc-gap{height:20px}.doc-gap-sm{height:10px}
+.doc-line{border:none;border-top:1px solid #ccc;margin:12px 0}
+.doc-placeholder{background:#f0f0f0;border:1px dashed #bbb;color:#999;font-family:'DM Sans',sans-serif;font-size:10px;text-align:center;padding:2px 7px;border-radius:3px;display:inline-block;font-style:normal}
+.doc-footer{position:absolute;bottom:28px;left:68px;right:68px;border-top:1px solid #ddd;padding-top:6px;font-size:9px;text-align:center;color:#888;font-style:italic}
+.sig-table{width:100%;margin-top:40px}.sig-table td{width:50%;text-align:center;font-size:12px;vertical-align:top}
+.toc-row{display:flex;justify-content:space-between;align-items:baseline;margin:3px 0}
+.toc-dots{flex:1;border-bottom:1px dotted #aaa;margin:0 6px 3px}
+.toc-indent{padding-left:20px;font-size:11px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:white;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:500;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.25);animation:toastIn 0.25s ease;border-left:4px solid var(--accent);max-width:320px}
+.toast.success{border-left-color:var(--accent2)}.toast.error{border-left-color:#c94444}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">📄</div>
+  <div><h1>ReportForge</h1><p>Academic Project Report Generator — SOE CUSAT</p></div>
+  <div class="header-right"><span class="step-pill" id="step-pill">Step 1 of 6</span></div>
+</header>
+<div class="section-tabs" id="section-tabs">
+  <div class="stab active" data-s="0">Cover Pages</div>
+  <div class="stab" data-s="1">Certificate</div>
+  <div class="stab" data-s="2">Acknowledgement</div>
+  <div class="stab" data-s="3">Abstract</div>
+  <div class="stab" data-s="4">Chapters</div>
+  <div class="stab" data-s="5">Figures & Export</div>
+</div>
+<div class="main">
+  <div class="form-panel">
+    <div class="form-scroll" id="form-scroll"></div>
+    <div class="form-footer">
+      <div class="nav-row">
+        <button class="btn-nav" id="btn-prev" disabled>← Previous</button>
+        <button class="btn-nav" id="btn-next">Next →</button>
+      </div>
+      <button class="btn btn-download" id="btn-download">⬇ Download Report (.docx)</button>
+    </div>
+  </div>
+  <div class="preview-panel" id="preview-panel"></div>
+</div>
+<script>
+const FIXED_CHAPTERS=["Introduction","Literature Review","System Design & Implementation","Testing & Results","Conclusion","Advantages & Future Scope"];
+const COLLEGE="School of Engineering, CUSAT",DEPT="Division of Electronics Engineering",DEGREE="B.Tech in Electronics and Communication Engineering",FOOTER_T="Division of Electronics Engg, SOE CUSAT";
+const S={step:0,loading:false,collapseChap:{},project_title:"",month_year:"",students:[{name:"",reg_no:""}],guide_name:"",hod_name:"",coordinator_name:"",abstract_text:"",chapters:FIXED_CHAPTERS.map(t=>({title:t,content:"",subsections:[]})),figures:[],tables:[]};
+
+function save(){
+  switch(S.step){
+    case 0:S.project_title=val("f_title");S.month_year=val("f_my");document.querySelectorAll(".sn").forEach(el=>S.students[+el.dataset.i].name=el.value);document.querySelectorAll(".sr").forEach(el=>S.students[+el.dataset.i].reg_no=el.value);break;
+    case 1:S.guide_name=val("f_guide");S.hod_name=val("f_hod");break;
+    case 2:S.coordinator_name=val("f_coord");break;
+    case 3:S.abstract_text=val("f_abstract");break;
+    case 4:document.querySelectorAll(".ch-content").forEach(el=>S.chapters[+el.dataset.ci].content=el.value);document.querySelectorAll(".sub-ttl").forEach(el=>S.chapters[+el.dataset.ci].subsections[+el.dataset.si].title=el.value);document.querySelectorAll(".sub-con").forEach(el=>S.chapters[+el.dataset.ci].subsections[+el.dataset.si].content=el.value);break;
+    case 5:document.querySelectorAll(".fc").forEach(el=>S.figures[+el.dataset.i].caption=el.value);document.querySelectorAll(".fch").forEach(el=>S.figures[+el.dataset.i].chapter=+el.value);document.querySelectorAll(".tc").forEach(el=>S.tables[+el.dataset.i].caption=el.value);document.querySelectorAll(".tch").forEach(el=>S.tables[+el.dataset.i].chapter=+el.value);break;
+  }
+}
+function val(id){return(document.getElementById(id)||{}).value||""}
+
+function renderForm(){document.getElementById("form-scroll").innerHTML=formHTML();bindForm();updateStepUI()}
+
+function formHTML(){
+  switch(S.step){
+    case 0:return formCover();case 1:return formCert();case 2:return formAck();case 3:return formAbstract();case 4:return formChapters();case 5:return formExport();
+  }
+}
+
+function formCover(){
+  return`<div class="form-section-title">🎓 Cover Pages</div><div class="form-section-desc">Pages 1 & 2. College details are fixed — enter your project info below.</div><div class="fixed-note"><strong>${COLLEGE}</strong><br>${DEPT}<br><em>${DEGREE}</em></div><label>Project Title</label><input type="text" id="f_title" value="${x(S.project_title)}" placeholder="e.g. Smart Attendance System Using Face Recognition"/><label>Month & Year</label><input type="text" id="f_my" value="${x(S.month_year)}" placeholder="e.g. May 2025" style="max-width:180px"/><div style="margin-top:16px;margin-bottom:8px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">Students</div><div id="student-list">${S.students.map((s,i)=>`<div class="student-row"><div class="student-num">Student ${i+1}</div>${S.students.length>1?`<button class="remove-btn rem-stu" data-i="${i}">×</button>`:""}<div class="row2" style="gap:8px"><div><label>Full Name</label><input type="text" class="sn" data-i="${i}" value="${x(s.name)}" placeholder="Full name"/></div><div><label>Reg. Number</label><input type="text" class="sr" data-i="${i}" value="${x(s.reg_no)}" placeholder="20116027"/></div></div></div>`).join("")}</div><button class="btn btn-ghost" id="add-stu">＋ Add Student</button>`;
+}
+function formCert(){
+  const names=S.students.filter(s=>s.name).map(s=>s.name).join(", ")||"[Student Names]";
+  return`<div class="form-section-title">🏅 Certificate</div><div class="form-section-desc">The paragraph is fixed. Only guide and HOD names are editable.</div><div class="fixed-note">"This is to certify that the project entitled <strong>${x(S.project_title)||"[Title]"}</strong> is a bonafide record of work done by <strong>${x(names)}</strong>..."</div><label>Project Guide</label><input type="text" id="f_guide" value="${x(S.guide_name)}" placeholder="e.g. Dr. Priya Rajan"/><label>Head of Department</label><input type="text" id="f_hod" value="${x(S.hod_name)}" placeholder="e.g. Prof. Suresh Kumar"/>`;
+}
+function formAck(){
+  return`<div class="form-section-title">🙏 Acknowledgement</div><div class="form-section-desc">The paragraph is auto-generated from names you already entered. Just add the coordinator name.</div><div class="fixed-note">"We express gratitude to <strong>${x(S.guide_name)||"[Guide]"}</strong>... We also thank <strong>[Coordinator]</strong>... We are grateful to <strong>${x(S.hod_name)||"[HOD]"}</strong>..."</div><label>Project Coordinator</label><input type="text" id="f_coord" value="${x(S.coordinator_name)}" placeholder="e.g. Dr. Anitha Krishnan"/>`;
+}
+function formAbstract(){
+  return`<div class="form-section-title">📝 Abstract</div><div class="form-section-desc">150–250 words. Project title is auto-inserted at the top.</div><label>Abstract Text</label><textarea id="f_abstract" style="min-height:220px" placeholder="Describe your project — the problem it solves, approach taken, key results, and conclusion...">${x(S.abstract_text)}</textarea><div style="text-align:right;font-size:11px;color:var(--muted);margin-top:4px" id="wc">${wc(S.abstract_text)} words</div>`;
+}
+function formChapters(){
+  return`<div class="form-section-title">📚 Chapters</div><div class="form-section-desc">6 fixed chapters. Add content and optional subsections.</div>${S.chapters.map((ch,ci)=>`<div class="ch-accordion"><div class="ch-head" data-ci="${ci}"><span>Ch.${ci+1} — ${ch.title}</span><span>${S.collapseChap[ci]?"▶":"▼"}</span></div><div class="ch-body ${S.collapseChap[ci]?"":"open"}"><label>Chapter Content</label><textarea class="ch-content" data-ci="${ci}" placeholder="Write the main content for this chapter...">${x(ch.content)}</textarea>${ch.subsections.map((sub,si)=>`<div class="sub-block"><div class="sub-num-label">${ci+1}.${si+1}</div><button class="remove-btn rem-sub" data-ci="${ci}" data-si="${si}">×</button><label>Section Title</label><input type="text" class="sub-ttl" data-ci="${ci}" data-si="${si}" value="${x(sub.title)}" placeholder="Section title..."/><label>Content</label><textarea class="sub-con" data-ci="${ci}" data-si="${si}" placeholder="Section content...">${x(sub.content)}</textarea></div>`).join("")}<button class="btn btn-ghost add-sub" data-ci="${ci}" style="margin-top:8px">＋ Add Subsection ${ci+1}.${ch.subsections.length+1}</button></div></div>`).join("")}`;
+}
+function formExport(){
+  const chapOpts=FIXED_CHAPTERS.map((c,i)=>`<option value="${i+1}">${i+1}. ${c}</option>`).join("");
+  function selOpts(val){return FIXED_CHAPTERS.map((c,i)=>`<option value="${i+1}" ${val===i+1?"selected":""}>${i+1}. ${c}</option>`).join("")}
+  return`<div class="form-section-title">🖼️ Figures & Tables</div><div class="form-section-desc">Add captions — auto-numbered as Fig 1.1, Table 2.1 etc.</div><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:12px;margin-bottom:6px">Figures</div>${S.figures.map((f,i)=>`<div class="fig-row"><button class="remove-btn rem-fig" data-i="${i}">×</button><div style="padding-right:20px"><label>Caption</label><input type="text" class="fc" data-i="${i}" value="${x(f.caption)}" placeholder="e.g. Block Diagram of the System"/><label>Chapter</label><select class="fch" data-i="${i}">${selOpts(f.chapter)}</select></div></div>`).join("")}<button class="btn btn-ghost" id="add-fig">＋ Add Figure</button><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:16px;margin-bottom:6px">Tables</div>${S.tables.map((t,i)=>`<div class="fig-row"><button class="remove-btn rem-tbl" data-i="${i}">×</button><div style="padding-right:20px"><label>Caption</label><input type="text" class="tc" data-i="${i}" value="${x(t.caption)}" placeholder="e.g. Comparison Results"/><label>Chapter</label><select class="tch" data-i="${i}">${selOpts(t.chapter)}</select></div></div>`).join("")}<button class="btn btn-ghost" id="add-tbl">＋ Add Table</button>`;
+}
+
+function bindForm(){
+  document.getElementById("form-scroll").addEventListener("input",()=>{save();renderPreview();const w=document.getElementById("wc");if(w)w.textContent=wc(val("f_abstract"))+" words"});
+  document.getElementById("add-stu")?.addEventListener("click",()=>{save();S.students.push({name:"",reg_no:""});render()});
+  document.querySelectorAll(".rem-stu").forEach(el=>el.addEventListener("click",()=>{save();S.students.splice(+el.dataset.i,1);render()}));
+  document.querySelectorAll(".ch-head").forEach(el=>el.addEventListener("click",()=>{save();const ci=+el.dataset.ci;S.collapseChap[ci]=!S.collapseChap[ci];render()}));
+  document.querySelectorAll(".add-sub").forEach(el=>el.addEventListener("click",()=>{save();S.chapters[+el.dataset.ci].subsections.push({title:"",content:""});render()}));
+  document.querySelectorAll(".rem-sub").forEach(el=>el.addEventListener("click",()=>{save();S.chapters[+el.dataset.ci].subsections.splice(+el.dataset.si,1);render()}));
+  document.getElementById("add-fig")?.addEventListener("click",()=>{save();S.figures.push({caption:"",chapter:1});render()});
+  document.getElementById("add-tbl")?.addEventListener("click",()=>{save();S.tables.push({caption:"",chapter:1});render()});
+  document.querySelectorAll(".rem-fig").forEach(el=>el.addEventListener("click",()=>{save();S.figures.splice(+el.dataset.i,1);render()}));
+  document.querySelectorAll(".rem-tbl").forEach(el=>el.addEventListener("click",()=>{save();S.tables.splice(+el.dataset.i,1);render()}));
+}
+
+function renderPreview(){
+  const p=document.getElementById("preview-panel");
+  switch(S.step){
+    case 0:p.innerHTML=previewCover();break;
+    case 1:p.innerHTML=prevPage("Certificate",prevCertContent());break;
+    case 2:p.innerHTML=prevPage("Acknowledgement",prevAckContent());break;
+    case 3:p.innerHTML=prevPage("Abstract",prevAbstractContent());break;
+    case 4:p.innerHTML=prevChapters();break;
+    case 5:p.innerHTML=prevTOC()+prevSummary();break;
+  }
+}
+
+function prevPage(label,content){
+  return`<div class="page-wrap"><div class="page-label">${label}</div><div class="doc-page">${content}<div class="doc-footer">${FOOTER_T}</div></div></div>`;
+}
+function ph(t){return`<span class="doc-placeholder">${t}</span>`}
+function d(v,fb){return v?x(v):ph(fb||"—")}
+
+function previewCover(){
+  const stuRows=S.students.map(s=>`<tr><td style="text-align:center;padding:4px 20px">${d(s.name,"Student Name")}</td><td style="text-align:center;padding:4px 20px">${d(s.reg_no,"Reg No")}</td></tr>`).join("");
+  const content=`<div class="doc-body doc-center doc-bold" style="font-size:14px;margin-bottom:2px">${COLLEGE}</div><div class="doc-body doc-center doc-bold">${DEPT}</div><div class="doc-body doc-center doc-italic" style="margin-bottom:16px">${DEGREE}</div><div class="doc-line"></div><div class="doc-gap"></div><div class="doc-body doc-center">PROJECT REPORT ON</div><div class="doc-gap-sm"></div><div class="doc-h1" style="font-size:14px;margin:8px 0">${d(S.project_title,"Project Title")}</div><div class="doc-gap"></div><div class="doc-body doc-center doc-italic" style="font-size:11px">Submitted in partial fulfillment of the requirements for the award of the degree of</div><div class="doc-body doc-center doc-bold" style="margin:4px 0">${DEGREE}</div><div class="doc-gap"></div><div class="doc-body doc-center">Submitted by</div><div class="doc-gap-sm"></div><table style="width:100%;border-collapse:collapse">${stuRows}</table><div class="doc-gap"></div><div class="doc-line"></div><div class="doc-body doc-center doc-bold" style="margin-top:8px">${d(S.month_year,"Month Year")}</div>`;
+  return prevPage("Page 1 — Cover",content);
+}
+
+function prevCertContent(){
+  const names=S.students.filter(s=>s.name).map(s=>s.name).join(", ")||ph("Student Names");
+  const regs=S.students.filter(s=>s.reg_no).map(s=>s.reg_no).join(", ")||ph("Register Numbers");
+  return`<div class="doc-h1 doc-underline" style="margin-bottom:20px">CERTIFICATE</div><div class="doc-body doc-justify" style="margin-top:8px">This is to certify that the project report entitled "<strong>${d(S.project_title,"Project Title")}</strong>" is a bonafide record of the project work done by <strong>${names}</strong> (Register Numbers: ${regs}) in partial fulfillment of the requirements for the award of the degree of <em>${DEGREE}</em> during the academic year ${d(S.month_year,"Month Year")}. The project work was carried out under our supervision and guidance.</div><table class="sig-table" style="margin-top:60px"><tr><td><div class="doc-body doc-bold">Project Guide</div><div class="doc-gap" style="height:40px"></div><div class="doc-body">${d(S.guide_name,"Guide Name")}</div></td><td><div class="doc-body doc-bold">Head of Department</div><div class="doc-gap" style="height:40px"></div><div class="doc-body">${d(S.hod_name,"HOD Name")}</div></td></tr></table>`;
+}
+function prevAckContent(){
+  const names=S.students.filter(s=>s.name).map(s=>s.name).join(", ")||ph("Student Names");
+  return`<div class="doc-h1 doc-underline" style="margin-bottom:20px">ACKNOWLEDGEMENT</div><div class="doc-body doc-justify">We, <strong>${names}</strong>, express our sincere gratitude to <strong>${d(S.guide_name,"Guide Name")}</strong>, our project guide, for the invaluable guidance and support throughout this project. We also thank <strong>${d(S.coordinator_name,"Coordinator Name")}</strong>, Project Coordinator, for timely assistance. We are grateful to <strong>${d(S.hod_name,"HOD Name")}</strong>, Head of the Department, for the encouragement and facilities provided. We extend our thanks to all faculty members and staff of ${DEPT}, ${COLLEGE}. Finally, we thank our family and friends for their constant support.</div>`;
+}
+function prevAbstractContent(){
+  return`<div class="doc-h1 doc-underline" style="margin-bottom:16px">ABSTRACT</div><div class="doc-body doc-bold" style="margin-bottom:8px">Title: ${d(S.project_title,"Project Title")}</div><div class="doc-body doc-justify" style="white-space:pre-wrap">${d(S.abstract_text,"Write your abstract in the field on the left...")}</div>`;
+}
+function prevChapters(){
+  return S.chapters.map((ch,ci)=>{
+    const subs=ch.subsections.map((sub,si)=>`<div class="doc-h3" style="margin-top:10px">${ci+1}.${si+1}&nbsp;&nbsp;${x(sub.title)||ph("Section Title")}</div><div class="doc-body doc-justify">${x(sub.content)||ph("Section content...")}</div>`).join("");
+    const figs=S.figures.filter(f=>f.chapter===ci+1);let fc=0;
+    const figsH=figs.map(f=>{fc++;return`<div style="margin:10px 0;text-align:center"><div style="background:#f5f5f5;border:1px dashed #ccc;height:56px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#999">[Figure ${ci+1}.${fc}]</div><div class="doc-body" style="text-align:center;font-size:10px;margin-top:2px">Fig ${ci+1}.${fc}: ${x(f.caption)||ph("Caption")}</div></div>`}).join("");
+    return prevPage(`Chapter ${ci+1}: ${ch.title}`,`<div class="doc-h2">CHAPTER ${ci+1}</div><div class="doc-h1" style="margin-bottom:14px">${ch.title.toUpperCase()}</div><div class="doc-body doc-justify">${x(ch.content)||ph("Chapter content...")}</div>${subs}${figsH}`);
+  }).join("");
+}
+function prevTOC(){
+  const prelim=["Certificate","Acknowledgement","Abstract","List of Figures","List of Tables"];
+  const pRows=prelim.map((p,i)=>`<div class="toc-row"><span>${p}</span><span class="toc-dots"></span><span>${["i","ii","iii","iv","v"][i]}</span></div>`).join("");
+  const cRows=S.chapters.map((ch,ci)=>`<div class="toc-row" style="font-weight:bold"><span>Chapter ${ci+1}: ${x(ch.title)}</span><span class="toc-dots"></span><span>${ci+1}</span></div>${ch.subsections.map((sub,si)=>`<div class="toc-row toc-indent"><span>${ci+1}.${si+1} ${x(sub.title)||ph("Subsection")}</span><span class="toc-dots"></span><span>${ci+1}</span></div>`).join("")}`).join("");
+  const fc={};const figRows=S.figures.filter(f=>f.caption).map(f=>{fc[f.chapter]=(fc[f.chapter]||0)+1;return`<div class="toc-row toc-indent"><span>Fig ${f.chapter}.${fc[f.chapter]}: ${x(f.caption)}</span><span class="toc-dots"></span><span>${f.chapter}</span></div>`}).join("");
+  const tc={};const tblRows=S.tables.filter(t=>t.caption).map(t=>{tc[t.chapter]=(tc[t.chapter]||0)+1;return`<div class="toc-row toc-indent"><span>Table ${t.chapter}.${tc[t.chapter]}: ${x(t.caption)}</span><span class="toc-dots"></span><span>${t.chapter}</span></div>`}).join("");
+  return prevPage("Table of Contents",`<div class="doc-h1 doc-underline" style="margin-bottom:16px">TABLE OF CONTENTS</div>${pRows}<div class="doc-gap-sm"></div>${cRows}${figRows?`<div class="doc-gap-sm"></div><div class="toc-row" style="font-weight:bold"><span>List of Figures</span><span class="toc-dots"></span><span>—</span></div>${figRows}`:""}${tblRows?`<div class="toc-row" style="font-weight:bold"><span>List of Tables</span><span class="toc-dots"></span><span>—</span></div>${tblRows}`:""}`);
+}
+function prevSummary(){
+  const stus=S.students.filter(s=>s.name);
+  const rows=[["Title",S.project_title||"—"],["Month/Year",S.month_year||"—"],["Students",stus.length?stus.map(s=>`${s.name} (${s.reg_no})`).join(", "):"—"],["Guide",S.guide_name||"—"],["HOD",S.hod_name||"—"],["Chapters",`6 fixed · ${S.chapters.reduce((a,c)=>a+c.subsections.length,0)} subsections`],["Figures",S.figures.filter(f=>f.caption).length],["Tables",S.tables.filter(t=>t.caption).length]];
+  return`<div style="width:595px;background:var(--card);border-radius:10px;padding:24px 32px;box-shadow:0 2px 12px rgba(0,0,0,0.08);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);margin-top:16px"><div style="font-weight:700;font-size:15px;margin-bottom:14px">📋 Report Summary</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${rows.map(([k,v])=>`<div style="background:var(--paper);border-radius:6px;padding:8px 10px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);margin-bottom:2px">${k}</div><div style="font-weight:500;font-size:12px">${v}</div></div>`).join("")}</div></div>`;
+}
+
+function updateStepUI(){
+  document.getElementById("step-pill").textContent=`Step ${S.step+1} of 6`;
+  document.getElementById("btn-prev").disabled=S.step===0;
+  document.getElementById("btn-next").style.display=S.step<5?"":"none";
+  document.querySelectorAll(".stab").forEach((el,i)=>{el.classList.toggle("active",i===S.step);el.classList.toggle("done",i<S.step)});
+}
+function render(){renderForm();renderPreview()}
+
+document.getElementById("btn-prev").addEventListener("click",()=>{save();S.step=Math.max(0,S.step-1);render()});
+document.getElementById("btn-next").addEventListener("click",()=>{if(validate()){save();S.step=Math.min(5,S.step+1);render()}});
+document.getElementById("section-tabs").addEventListener("click",e=>{const t=e.target.closest(".stab");if(!t)return;save();S.step=+t.dataset.s;render()});
+document.getElementById("btn-download").addEventListener("click",doGenerate);
+
+function validate(){
+  save();
+  if(S.step===0){if(!S.project_title.trim()){toast("Enter the project title first","error");return false}if(!S.month_year.trim()){toast("Enter the month and year","error");return false}if(S.students.every(s=>!s.name.trim())){toast("Enter at least one student name","error");return false}}
+  if(S.step===1&&!S.guide_name.trim()){toast("Enter the guide's name","error");return false}
+  return true;
+}
+
+async function doGenerate(){
+  save();const btn=document.getElementById("btn-download");if(S.loading)return;
+  S.loading=true;btn.disabled=true;btn.innerHTML='<div class="spinner"></div> Generating...';
+  const payload={project_title:S.project_title,month_year:S.month_year,students:S.students.filter(s=>s.name.trim()),guide_name:S.guide_name,hod_name:S.hod_name,coordinator_name:S.coordinator_name,abstract_text:S.abstract_text,chapters:S.chapters,figures:S.figures.filter(f=>f.caption.trim()),tables:S.tables.filter(t=>t.caption.trim())};
+  if(!payload.project_title||!payload.students.length){toast("Fill in cover page details first","error");S.loading=false;btn.disabled=false;btn.innerHTML="⬇ Download Report (.docx)";return}
+  try{
+    const res=await fetch("http://localhost:8000/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    if(!res.ok)throw new Error((await res.json().catch(()=>({detail:"Server error"}))).detail);
+    const blob=await res.blob();
+    const a=Object.assign(document.createElement("a"),{href:URL.createObjectURL(blob),download:`report_${payload.project_title.replace(/[^a-z0-9]/gi,"_").slice(0,40)}.docx`});
+    a.click();URL.revokeObjectURL(a.href);toast("Report downloaded!","success");
+  }catch(err){
+    if(err.message.includes("fetch")||err.message.includes("Failed"))toast("Backend not running. Start it: uvicorn main:app --port 8000","error");
+    else toast("Error: "+err.message,"error");
+  }finally{S.loading=false;btn.disabled=false;btn.innerHTML="⬇ Download Report (.docx)"}
+}
+
+function x(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function wc(t){return t.trim()?t.trim().split(/\s+/).length:0}
+let _tt;function toast(msg,type="info"){clearTimeout(_tt);const old=document.querySelector(".toast");if(old)old.remove();const el=document.createElement("div");el.className=`toast ${type}`;el.textContent=msg;document.body.appendChild(el);_tt=setTimeout(()=>el.remove(),3500)}
+
+render();
+</script>
+</body>
+</html>
